@@ -1,5 +1,5 @@
 import { SERVER_ADDRESS } from '@/constants'
-import { handleSendMessageApiProps } from '@/types'
+import { ChatFriendType, handleSendMessageApiProps } from '@/types'
 import { setItemInSessionStorage } from '@/utils'
 
 let tempIdCounter = -1
@@ -18,8 +18,12 @@ export const handleSendMessageApi = async ({
         createdAt: new Date().toISOString(),
         direction: 'sent' as const,
     }
+    const isSameChat = (
+        prev: ChatFriendType | undefined
+    ): prev is ChatFriendType => !!prev && prev.conversationId === id
+
     setChatFriendData((prev) =>
-        prev
+        isSameChat(prev)
             ? {
                   ...prev,
                   messages: [...prev.messages, messageObject],
@@ -42,7 +46,7 @@ export const handleSendMessageApi = async ({
 
         if (!response.ok) {
             setChatFriendData((prev) =>
-                prev
+                isSameChat(prev)
                     ? {
                           ...prev,
                           messages: prev.messages.filter(
@@ -69,18 +73,13 @@ export const handleSendMessageApi = async ({
 
         const savedMessage = await response.json()
         setChatFriendData((prev) => {
-            if (!prev) {
+            if (!isSameChat(prev)) {
                 return prev
             }
 
             const index = prev.messages.findIndex((item) => item.id === tempId)
             if (index === -1) {
-                const updatedChatFriendData = {
-                    ...prev,
-                    messages: [...prev.messages, savedMessage],
-                }
-                setItemInSessionStorage('chatfrienddata', updatedChatFriendData)
-                return updatedChatFriendData
+                return prev
             }
 
             const updatedMessages = [...prev.messages]
@@ -94,7 +93,7 @@ export const handleSendMessageApi = async ({
         })
     } catch (error) {
         setChatFriendData((prev) =>
-            prev
+            isSameChat(prev)
                 ? {
                       ...prev,
                       messages: prev.messages.filter(

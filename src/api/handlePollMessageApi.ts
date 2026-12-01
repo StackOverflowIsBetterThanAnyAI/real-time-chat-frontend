@@ -57,7 +57,7 @@ export const handlePollMessageApi = async ({
 
         if (hasNewMessages || hasOnlineStatusChanged) {
             setChatFriendData((prev) => {
-                if (!prev) {
+                if (!prev || prev.conversationId !== conversationId) {
                     return prev
                 }
 
