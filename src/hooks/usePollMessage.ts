@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { handlePollMessageApi } from '@/api'
 import { usePollMessageProps } from '@/types'
 
@@ -9,6 +9,12 @@ export const usePollMessage = ({
     setChatFriendData,
     showToast,
 }: usePollMessageProps) => {
+    const chatFriendDataRef = useRef(chatFriendData)
+
+    useEffect(() => {
+        chatFriendDataRef.current = chatFriendData
+    }, [chatFriendData])
+
     useEffect(() => {
         if (!conversationId || conversationId < 0) {
             return
@@ -20,7 +26,7 @@ export const usePollMessage = ({
         const pollMessages = async () => {
             const rtt =
                 (await handlePollMessageApi({
-                    chatFriendData,
+                    chatFriendData: chatFriendDataRef.current,
                     conversationId,
                     logout,
                     setChatFriendData,
@@ -40,12 +46,5 @@ export const usePollMessage = ({
             isMounted = false
             clearTimeout(timeoutId)
         }
-    }, [
-        chatFriendData,
-        conversationId,
-        chatFriendData?.messages,
-        logout,
-        setChatFriendData,
-        showToast,
-    ])
+    }, [conversationId, logout, setChatFriendData, showToast])
 }
