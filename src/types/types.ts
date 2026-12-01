@@ -198,7 +198,6 @@ export type SettingsFriendsOverviewProps = {
 
 export type SettingsHeaderProps = {
     header: string
-    id: string
 }
 
 export type SettingsOnlineIndicatorProps = {
