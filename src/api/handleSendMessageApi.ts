@@ -1,6 +1,6 @@
 import { SERVER_ADDRESS } from '@/constants'
 import { ChatFriendType, handleSendMessageApiProps } from '@/types'
-import { setItemInSessionStorage } from '@/utils'
+import { getErrorMessage, setItemInSessionStorage } from '@/utils'
 
 let tempIdCounter = -1
 
@@ -55,13 +55,13 @@ export const handleSendMessageApi = async ({
                       }
                     : prev
             )
-            const error = await response.json()
+            const errorMessage = await getErrorMessage(response)
             if (response.status === 401) {
                 await logout()
                 showToast({ label: 'Session expired. Logging user out.' })
             } else if (response.status >= 400 && response.status < 500) {
                 showToast({
-                    label: `Could not send message. ${error.error}`,
+                    label: `Could not send message. ${errorMessage}`,
                 })
             } else if (response.status >= 500) {
                 showToast({

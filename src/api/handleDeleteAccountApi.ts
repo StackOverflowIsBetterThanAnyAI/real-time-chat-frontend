@@ -1,6 +1,6 @@
 import { SERVER_ADDRESS } from '@/constants'
 import { handleDeleteAccountApiProps } from '@/types'
-import { resetStorage, setItemInStorage } from '@/utils'
+import { getErrorMessage, resetStorage, setItemInStorage } from '@/utils'
 
 export const handleDeleteAccountApi = async ({
     logout,
@@ -25,13 +25,13 @@ export const handleDeleteAccountApi = async ({
                 response.status,
                 response.statusText
             )
-            const error = await response.json()
+            const errorMessage = await getErrorMessage(response)
             if (response.status === 401) {
                 await logout()
                 showToast({ label: 'Session expired. Logging user out.' })
             } else if (response.status >= 400 && response.status < 500) {
                 showToast({
-                    label: `Could not delete account. ${error.error}`,
+                    label: `Could not delete account. ${errorMessage}`,
                 })
             } else if (response.status >= 500) {
                 showToast({

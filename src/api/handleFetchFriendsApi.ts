@@ -1,6 +1,6 @@
 import { SERVER_ADDRESS } from '@/constants'
 import { FriendType, handleFetchFriendsApiProps } from '@/types'
-import { setItemInSessionStorage } from '@/utils'
+import { getErrorMessage, setItemInSessionStorage } from '@/utils'
 
 export const handleFetchFriendsApi = async ({
     logout,
@@ -24,12 +24,12 @@ export const handleFetchFriendsApi = async ({
                 response.status,
                 response.statusText
             )
-            const error = await response.json()
+            const errorMessage = await getErrorMessage(response)
             if (response.status === 401) {
                 await logout()
                 showToast({ label: 'Session expired. Logging user out.' })
             } else if (response.status >= 400 && response.status < 500) {
-                showToast({ label: `Could not fetch friends. ${error.error}` })
+                showToast({ label: `Could not fetch friends. ${errorMessage}` })
             } else if (response.status >= 500) {
                 showToast({
                     label: 'Could not fetch friends. Please try again.',

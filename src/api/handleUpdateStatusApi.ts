@@ -1,6 +1,10 @@
 import { SERVER_ADDRESS } from '@/constants'
 import { handleUpdateStatusApiProps } from '@/types'
-import { setItemInSessionStorage, setItemInStorage } from '@/utils'
+import {
+    getErrorMessage,
+    setItemInSessionStorage,
+    setItemInStorage,
+} from '@/utils'
 
 export const handleUpdateStatusApi = async ({
     currentStatus,
@@ -33,12 +37,12 @@ export const handleUpdateStatusApi = async ({
                 response.status,
                 response.statusText
             )
-            const error = await response.json()
+            const errorMessage = await getErrorMessage(response)
             if (response.status === 401) {
                 await logout()
                 showToast({ label: 'Session expired. Logging user out.' })
             } else if (response.status >= 400 && response.status < 500) {
-                setApiError(`Could not update status. ${error.error}`)
+                setApiError(`Could not update status. ${errorMessage}`)
             } else if (response.status >= 500) {
                 setApiError('Could not update status. Please try again.')
             }

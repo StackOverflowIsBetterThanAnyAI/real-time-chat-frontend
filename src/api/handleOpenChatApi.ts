@@ -1,7 +1,7 @@
 import { getAbortSignal } from '@/api'
 import { SERVER_ADDRESS } from '@/constants'
 import { ConversationProps, handleOpenChatApiProps } from '@/types'
-import { setItemInSessionStorage } from '@/utils'
+import { getErrorMessage, setItemInSessionStorage } from '@/utils'
 
 export const handleOpenChatApi = async ({
     friend,
@@ -28,13 +28,13 @@ export const handleOpenChatApi = async ({
                 response.status,
                 response.statusText
             )
-            const error = await response.json()
+            const errorMessage = await getErrorMessage(response)
             if (response.status === 401) {
                 await logout()
                 showToast({ label: 'Session expired. Logging user out.' })
             } else if (response.status >= 400 && response.status < 500) {
                 showToast({
-                    label: `Could not open chat. ${error.error}`,
+                    label: `Could not open chat. ${errorMessage}`,
                 })
             } else if (response.status >= 500) {
                 showToast({

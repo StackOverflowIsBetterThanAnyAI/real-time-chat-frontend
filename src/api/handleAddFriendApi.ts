@@ -1,6 +1,6 @@
 import { SERVER_ADDRESS } from '@/constants'
 import { FriendType, handleAddFriendApiProps } from '@/types'
-import { setItemInSessionStorage } from '@/utils'
+import { getErrorMessage, setItemInSessionStorage } from '@/utils'
 
 export const handleAddFriendApi = async ({
     logout,
@@ -29,12 +29,12 @@ export const handleAddFriendApi = async ({
                 response.status,
                 response.statusText
             )
-            const error = await response.json()
+            const errorMessage = await getErrorMessage(response)
             if (response.status === 401) {
                 await logout()
                 showToast({ label: 'Session expired. Logging user out.' })
             } else if (response.status >= 400 && response.status < 500) {
-                setError(`Could not send friend request. ${error.error}`)
+                setError(`Could not send friend request. ${errorMessage}`)
             } else if (response.status >= 500) {
                 setError('Could not send friend request. Please try again.')
             }

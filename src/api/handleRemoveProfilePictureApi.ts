@@ -1,6 +1,6 @@
 import { SERVER_ADDRESS } from '@/constants'
 import { handleRemoveProfilePictureApiProps } from '@/types'
-import { setItemInStorage } from '@/utils'
+import { getErrorMessage, setItemInStorage } from '@/utils'
 
 export const handleRemoveProfilePictureApi = async ({
     logout,
@@ -25,13 +25,13 @@ export const handleRemoveProfilePictureApi = async ({
                 response.status,
                 response.statusText
             )
-            const error = await response.json()
+            const errorMessage = await getErrorMessage(response)
             if (response.status === 401) {
                 await logout()
                 showToast({ label: 'Session expired. Logging user out.' })
             } else if (response.status >= 400 && response.status < 500) {
                 showToast({
-                    label: `Could not remove profile pciture. ${error.error}`,
+                    label: `Could not remove profile pciture. ${errorMessage}`,
                 })
             } else if (response.status >= 500) {
                 showToast({
