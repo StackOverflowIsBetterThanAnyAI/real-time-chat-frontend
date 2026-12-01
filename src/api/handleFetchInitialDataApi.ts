@@ -4,7 +4,11 @@ import {
     handleFetchInitialDataApiProps,
     UserDataProps,
 } from '@/types'
-import { setItemInSessionStorage, setItemInStorage } from '@/utils'
+import {
+    getErrorMessage,
+    setItemInSessionStorage,
+    setItemInStorage,
+} from '@/utils'
 
 export const handleFetchInitialDataApi = async ({
     logout,
@@ -38,13 +42,13 @@ export const handleFetchInitialDataApi = async ({
                 userResponse.status,
                 userResponse.statusText
             )
-            const error = await userResponse.json()
+            const errorMessage = await getErrorMessage(userResponse)
             if (userResponse.status === 401) {
                 await logout()
                 showToast({ label: 'Session expired. Logging user out.' })
             } else if (userResponse.status >= 400) {
                 showToast({
-                    label: `Could not fetch user data. ${error.error}`,
+                    label: `Could not fetch user data. ${errorMessage}`,
                 })
             }
             return
@@ -56,7 +60,7 @@ export const handleFetchInitialDataApi = async ({
                 friendsResponse.status,
                 friendsResponse.statusText
             )
-            const error = await friendsResponse.json()
+            const errorMessage = await getErrorMessage(friendsResponse)
             if (friendsResponse.status === 401) {
                 await logout()
                 showToast({ label: 'Session expired. Logging user out.' })
@@ -64,7 +68,7 @@ export const handleFetchInitialDataApi = async ({
                 friendsResponse.status >= 400 &&
                 friendsResponse.status < 500
             ) {
-                showToast({ label: `Could not fetch friends. ${error.error}` })
+                showToast({ label: `Could not fetch friends. ${errorMessage}` })
             } else if (friendsResponse.status >= 500) {
                 showToast({
                     label: 'Could not fetch friends. Please try again.',

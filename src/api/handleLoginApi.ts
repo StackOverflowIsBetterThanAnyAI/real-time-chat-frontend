@@ -1,6 +1,6 @@
 import { AUTH_REQUEST_TIMEOUT_MS, SERVER_ADDRESS } from '@/constants'
 import { handleLoginApiProps } from '@/types'
-import { setItemInStorage } from '@/utils'
+import { getErrorMessage, setItemInStorage } from '@/utils'
 
 export const handleLoginApi = async ({
     password,
@@ -30,9 +30,9 @@ export const handleLoginApi = async ({
                 response.status,
                 response.statusText
             )
-            const error = await response.json()
+            const errorMessage = await getErrorMessage(response)
             if (response.status >= 400 && response.status < 500) {
-                setApiError(`Could not login user. ${error.error}`)
+                setApiError(`Could not login user. ${errorMessage}`)
             } else if (response.status >= 500) {
                 setApiError('Could not login user. Please try again.')
             }

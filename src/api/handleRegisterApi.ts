@@ -1,7 +1,7 @@
 import { handleLoginApi } from '@/api'
 import { AUTH_REQUEST_TIMEOUT_MS, SERVER_ADDRESS } from '@/constants'
 import { handleLoginApiProps } from '@/types'
-import { setItemInStorage } from '@/utils'
+import { getErrorMessage, setItemInStorage } from '@/utils'
 
 export const handleRegisterApi = async ({
     password,
@@ -32,9 +32,9 @@ export const handleRegisterApi = async ({
                 response.status,
                 response.statusText
             )
-            const error = await response.json()
+            const errorMessage = await getErrorMessage(response)
             if (response.status >= 400 && response.status < 500) {
-                setApiError(`Could not create user. ${error.error}`)
+                setApiError(`Could not create user. ${errorMessage}`)
             } else if (response.status >= 500) {
                 setApiError('Could not create user. Please try again.')
             }

@@ -1,6 +1,6 @@
 import { SERVER_ADDRESS } from '@/constants'
 import { handlePollMessageApiProps, PollingProps } from '@/types'
-import { setItemInSessionStorage } from '@/utils'
+import { getErrorMessage, setItemInSessionStorage } from '@/utils'
 
 export const handlePollMessageApi = async ({
     chatFriendData,
@@ -34,7 +34,7 @@ export const handlePollMessageApi = async ({
                 response.status,
                 response.statusText
             )
-            const error = await response.json()
+            const errorMessage = await getErrorMessage(response)
             if (response.status === 401) {
                 await logout()
                 showToast({
@@ -42,7 +42,7 @@ export const handlePollMessageApi = async ({
                 })
             } else if (response.status >= 400) {
                 showToast({
-                    label: `Could not poll latest message. ${error.error}`,
+                    label: `Could not poll latest message. ${errorMessage}`,
                 })
             }
             return
