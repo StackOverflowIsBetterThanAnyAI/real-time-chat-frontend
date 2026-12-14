@@ -5,10 +5,9 @@ const Footer = () => {
     return (
         <footer className="flex flex-wrap items-center justify-center gap-y-2 bg-zinc-600 w-full text-center text-small py-3 px-4 mb-2 mt-auto">
             <span aria-hidden="true">
-                Copyright &#169; {year} Michael Münzenhofer. All Rights
-                Reserved.
+                Copyright &#169; {year} Michael Münzenhofer. MIT License.
             </span>
-            <span className="sr-only">{`Copyright ${year} Michael Münzenhofer. All Rights Reserved.`}</span>
+            <span className="sr-only">{`Copyright ${year} Michael Münzenhofer. MIT License.`}</span>
             <a
                 href="https://github.com/StackOverflowIsBetterThanAnyAI/real-time-chat-frontend"
                 target="_blank"
